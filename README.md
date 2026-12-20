@@ -3,7 +3,7 @@
 ## 简介
 29的一些妙妙工具，尤其为储电添加了一些实用的工具
 
-> **1.21.8 移植版**：本仓库基于上游 [Cupperum29/carpet-29-addition](https://github.com/Cupperum29/carpet-29-addition) 的提交 `f986215`（经 1.21.1 移植），适配 Minecraft 1.21.8（Fabric Loader 0.19.3 / Fabric API 0.136.1+1.21.8 / Litematica 1.21.8:0.23.6 / malilib 1.21.8:0.25.7）。
+> **1.21.8 移植版**：本仓库是独立的 Minecraft 1.21.8 移植仓库，基于上游 [Cupperum29/carpet-29-addition](https://github.com/Cupperum29/carpet-29-addition) 的提交 `f986215`（经 1.21.1 移植），适配 Minecraft 1.21.8（Fabric Loader 0.19.3 / Fabric API 0.136.1+1.21.8 / Litematica 1.21.8:0.23.6 / malilib 1.21.8:0.25.7）。
 > 依赖说明：Carpet 暂无 1.21.8 官方发布，本版本以 1.21.7 的 `fabric-carpet-1.21.7-1.4.177+v250630.jar` 作为编译与运行依赖（其 `fabric.mod.json` 声明 `minecraft>=1.21.4`，1.21.8 可正常加载）。
 > 构建：`gradle :1.21.8:build`（或 `gradlew build`），产物位于 `versions/1.21.8/build/libs/`。
 
