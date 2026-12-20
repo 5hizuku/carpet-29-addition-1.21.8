@@ -509,7 +509,7 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
     private static Item alarmItem(Alarm alarm)
     {
         //? if < 26.1{
-        return BuiltInRegistries.ITEM.get(alarm.itemId);
+        return BuiltInRegistries.ITEM.getValue(alarm.itemId);
         //?}else{
         /*return BuiltInRegistries.ITEM.getValue(alarm.itemId);
         *///?}

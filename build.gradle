@@ -101,6 +101,7 @@ repositories {
     // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
     // See https://docs.gradle.org/current/userguide/declaring_repositories.html
     // for more information about repositories.
+    maven { url = 'file:///E:/mod/local-maven' } // 本地兜底仓库（Litematica 1.21.8:0.23.6 等未见 maven 发布的依赖）
     maven {url = 'https://maven.fabricmc.net/'}
     maven {url = 'https://maven.aliyun.com/repository/central'}
     maven { url = "https://masa.dy.fi/maven" } // carpet 发布仓库（以官方模板为准）
@@ -115,14 +116,10 @@ repositories {
             includeGroup "me.fallenbreath"
         }
     }
-    exclusiveContent {
-        forRepository {
-            maven {
-                name = "Masa-Sakura Maven"
-                url = "https://masa.dy.fi/maven/sakura-ryoko"
-            }
-        }
-        filter {
+    maven {
+        name = "Masa-Sakura Maven"
+        url = "https://masa.dy.fi/maven/sakura-ryoko"
+        content {
             includeGroupAndSubgroups "fi.dy.masa"
         }
     }
@@ -144,7 +141,12 @@ dependencies {
     if (!mcVer.startsWith('26.')) {
         // 1.21.x 是混淆版本：Fabric API、Carpet、投影等模组 jar 使用 intermediary 名，需要 Loom 重映射到 named
         modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-        modImplementation "carpet:fabric-carpet:${project.carpet_version}"
+        if (mcVer == '1.21.8') {
+            // Carpet 无 1.21.8 官方发布，使用 1.21.7-1.4.177（fabric.mod.json: minecraft>=1.21.4）
+            modImplementation files("E:/mod/deps/fabric-carpet-1.21.7-1.4.177+v250630.jar")
+        } else {
+            modImplementation "carpet:fabric-carpet:${project.carpet_version}"
+        }
         modCompileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
         modCompileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
     } else {

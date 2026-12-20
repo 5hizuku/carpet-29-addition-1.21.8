@@ -13,12 +13,18 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 //? if >= 26.1{
 /*import net.minecraft.world.item.ItemStackTemplate;
 *///?}
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 //? if >= 26.1{
 /*import net.minecraft.world.item.crafting.NormalCraftingRecipe;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -29,6 +35,8 @@ import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.Level;
 
 import org.jspecify.annotations.NonNull;
+
+import java.util.List;
 
 //一条"被规则把门的有序合成表"：材料必须按 pattern 的图案摆放（支持平移）
 public class GatedShapedRecipe
@@ -86,7 +94,7 @@ public class GatedShapedRecipe
                     //? if < 26.1{
                     Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(GatedShapedRecipe::showNotification),
                     CraftingBookCategory.CODEC.fieldOf("category").forGetter(GatedShapedRecipe::category),
-                    Codec.STRING.optionalFieldOf("group", "").forGetter(GatedShapedRecipe::getGroup),
+                    Codec.STRING.optionalFieldOf("group", "").forGetter(GatedShapedRecipe::group),
                     //注意：ShapedRecipePattern.MAP_CODEC 不加 fieldOf ——它的 "pattern" 和 "key"
                     //两个字段直接平铺到配方 JSON 顶层，和原版 ShapedRecipe 的 JSON 长得一模一样
                     ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
@@ -186,26 +194,35 @@ public class GatedShapedRecipe
     @Override
     public ItemStack assemble(@NonNull CraftingInput input, HolderLookup.Provider registries) {return result.copy();}
 
+    //1.21.8 的 Recipe 新增了 placementInfo()，用图案的 Optional<Ingredient> 列表生成摆放信息
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {return result.copy();}
-
-    @Override
-    public boolean canCraftInDimensions(int width, int height)
+    public @NonNull PlacementInfo placementInfo()
     {
-        return width >= pattern.width() && height >= pattern.height();
+        return PlacementInfo.createFromOptionals(pattern.ingredients());
     }
-
-    @Override
-    public @NonNull NonNullList<net.minecraft.world.item.crafting.Ingredient> getIngredients() {return pattern.ingredients();}
 
     @Override
     public @NonNull CraftingBookCategory category() {return category;}
 
     @Override
-    public @NonNull String getGroup() {return group;}
+    public @NonNull String group() {return group;}
 
     @Override
     public boolean showNotification() {return showNotification;}
+
+    //1.21.8 配方书通过 display() 展示配方
+    @Override
+    public @NonNull List<RecipeDisplay> display()
+    {
+        return List.of(new ShapedCraftingRecipeDisplay
+                (
+                        pattern.width(),
+                        pattern.height(),
+                        pattern.ingredients().stream().map(Ingredient::optionalIngredientToDisplay).toList(),
+                        new SlotDisplay.ItemStackSlotDisplay(result),
+                        new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
+                ));
+    }
     //?}else{
     /*@Override
     public @NonNull ItemStack assemble(@NonNull CraftingInput input) {return result.create();}

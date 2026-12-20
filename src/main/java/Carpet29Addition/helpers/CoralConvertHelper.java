@@ -154,7 +154,7 @@ public class CoralConvertHelper
     private static HoverEvent showText(Component text)
     {
         //? if < 26.1{
-        return new HoverEvent(HoverEvent.Action.SHOW_TEXT, text);
+        return new HoverEvent.ShowText(text);
         //?}else{
         /*return new HoverEvent.ShowText(text);
         *///?}
@@ -163,7 +163,7 @@ public class CoralConvertHelper
     private static ClickEvent runCommand(String command)
     {
         //? if < 26.1{
-        return new ClickEvent(ClickEvent.Action.RUN_COMMAND, command);
+        return new ClickEvent.RunCommand(command);
         //?}else{
         /*return new ClickEvent.RunCommand(command);
         *///?}

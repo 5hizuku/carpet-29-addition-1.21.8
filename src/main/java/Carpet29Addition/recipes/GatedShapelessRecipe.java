@@ -13,6 +13,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 //? if >= 26.1{
 /*import net.minecraft.world.item.ItemStackTemplate;
 *///?}
@@ -20,6 +21,10 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 //? if >= 26.1{
 /*import net.minecraft.world.item.crafting.NormalCraftingRecipe;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -94,7 +99,7 @@ public class GatedShapelessRecipe
                     //必填："building"/"redstone"/"equipment"/"misc"
                     CraftingBookCategory.CODEC.fieldOf("category").forGetter(GatedShapelessRecipe::category),
                     //可以不写，默认空串
-                    Codec.STRING.optionalFieldOf("group", "").forGetter(GatedShapelessRecipe::getGroup),
+                    Codec.STRING.optionalFieldOf("group", "").forGetter(GatedShapelessRecipe::group),
                     //产物 {"id": "...", "count": 9}
                     ItemStack.CODEC.fieldOf("result").forGetter(r -> r.result),
                     //材料列表
@@ -240,28 +245,30 @@ public class GatedShapelessRecipe
     @Override
     public ItemStack assemble(@NonNull CraftingInput input, HolderLookup.Provider registries){return result.copy();}
 
+    //1.21.8 的 Recipe 新增了 placementInfo()，无序配方直接由材料列表生成
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries){return result.copy();}
-
-    @Override
-    public boolean canCraftInDimensions(int width, int height){return width * height >= ingredients.size();}
-
-    @Override
-    public @NonNull NonNullList<Ingredient> getIngredients()
-    {
-        NonNullList<Ingredient> list = NonNullList.create();
-        list.addAll(ingredients);
-        return list;
-    }
+    public @NonNull PlacementInfo placementInfo(){return PlacementInfo.create(ingredients);}
 
     @Override
     public @NonNull CraftingBookCategory category(){return category;}
 
     @Override
-    public @NonNull String getGroup(){return group;}
+    public @NonNull String group(){return group;}
 
     @Override
     public boolean showNotification(){return showNotification;}
+
+    //1.21.8 配方书通过 display() 展示配方
+    @Override
+    public @NonNull List<RecipeDisplay> display()
+    {
+        return List.of(new ShapelessCraftingRecipeDisplay
+                (
+                        ingredients.stream().map(Ingredient::display).toList(),
+                        new SlotDisplay.ItemStackSlotDisplay(result),
+                        new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
+                ));
+    }
     //?}else{
     /*//拿走产物时生成物品：模板.create() 每次生成全新的栈（26.x 单参数！）
     @Override

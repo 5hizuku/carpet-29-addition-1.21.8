@@ -75,7 +75,7 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
             applied = this.canApplyToSign(sign.getText(isFrontText), player) && this.tryApplyToSign(serverLevel, sign, isFrontText, player);
             if (applied)
             {
-                sign.executeClickCommandsIfPresent(player, serverLevel, pos, isFrontText);
+                sign.executeClickCommandsIfPresent(serverLevel, player, pos, isFrontText);
             }
             //?}
             if (applied)
